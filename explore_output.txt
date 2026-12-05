@@ -1,0 +1,483 @@
+File: data-hu-2024.csv
+
+182 columns:
+  tender_row_nr                                                VARCHAR
+  tender_id                                                    VARCHAR
+  tender_country                                               VARCHAR
+  tender_title                                                 VARCHAR
+  tender_size                                                  VARCHAR
+  tender_supplyType                                            VARCHAR
+  tender_procedureType                                         VARCHAR
+  tender_nationalProcedureType                                 VARCHAR
+  tender_mainCpv                                               VARCHAR
+  tender_cpvs                                                  VARCHAR
+  tender_addressOfImplementation_nuts                          VARCHAR
+  tender_addressOfImplementation_country                       VARCHAR
+  tender_addressOfImplementation_postcode                      VARCHAR
+  tender_addressOfImplementation_city                          VARCHAR
+  tender_addressOfImplementation_street                        VARCHAR
+  tender_year                                                  VARCHAR
+  tender_fundingProgrammes                                     VARCHAR
+  tender_eligibleBidLanguages                                  VARCHAR
+  tender_npwp_reasons                                          VARCHAR
+  tender_awardDeadline                                         VARCHAR
+  tender_contractSignatureDate                                 VARCHAR
+  tender_awardDecisionDate                                     VARCHAR
+  tender_bidDeadline                                           DATE
+  tender_cancellationDate                                      VARCHAR
+  tender_estimatedStartDate                                    VARCHAR
+  tender_estimatedCompletionDate                               DATE
+  tender_estimatedDurationInYears                              VARCHAR
+  tender_estimatedDurationInMonths                             BIGINT
+  tender_estimatedDurationInDays                               BIGINT
+  tender_isEUFunded                                            BOOLEAN
+  tender_isDps                                                 BOOLEAN
+  tender_isElectronicAuction                                   BOOLEAN
+  tender_isAwarded                                             BOOLEAN
+  tender_isCentralProcurement                                  BOOLEAN
+  tender_isJointProcurement                                    BOOLEAN
+  tender_isOnBehalfOf                                          BOOLEAN
+  tender_isFrameworkAgreement                                  BOOLEAN
+  tender_isCoveredByGpa                                        BOOLEAN
+  tender_hasLots                                               BOOLEAN
+  tender_estimatedPrice                                        DOUBLE
+  tender_estimatedPrice_currency                               VARCHAR
+  tender_estimatedPrice_minNetAmount                           VARCHAR
+  tender_estimatedPrice_maxNetAmount                           VARCHAR
+  tender_estimatedPrice_EUR                                    DOUBLE
+  tender_finalPrice                                            DOUBLE
+  tender_finalPrice_currency                                   VARCHAR
+  tender_finalPrice_minNetAmount                               VARCHAR
+  tender_finalPrice_maxNetAmount                               VARCHAR
+  tender_finalPrice_EUR                                        DOUBLE
+  tender_description                                           VARCHAR
+  tender_description_length                                    BIGINT
+  tender_personalRequirements_length                           BIGINT
+  tender_economicRequirements_length                           BIGINT
+  tender_technicalRequirements_length                          BIGINT
+  tender_documents_count                                       BIGINT
+  tender_awardCriteria_count                                   BIGINT
+  tender_corrections_count                                     BIGINT
+  tender_onBehalfOf_count                                      BIGINT
+  tender_lots_count                                            BIGINT
+  tender_publications_count                                    BIGINT
+  tender_publications_firstCallForTenderDate                   TIMESTAMP
+  tender_publications_lastCallForTenderDate                    TIMESTAMP
+  tender_publications_firstdContractAwardDate                  TIMESTAMP
+  tender_publications_lastContractAwardDate                    TIMESTAMP
+  tender_publications_lastContractAwardUrl                     VARCHAR
+  tender_buyerAssignedId                                       VARCHAR
+  tender_indicator_INTEGRITY_SINGLE_BID                        DOUBLE
+  tender_indicator_INTEGRITY_CALL_FOR_TENDER_PUBLICATION       BIGINT
+  tender_indicator_INTEGRITY_ADVERTISEMENT_PERIOD              BIGINT
+  tender_indicator_INTEGRITY_PROCEDURE_TYPE                    BIGINT
+  tender_indicator_INTEGRITY_DECISION_PERIOD                   DOUBLE
+  tender_indicator_INTEGRITY_TAX_HAVEN                         DOUBLE
+  tender_indicator_INTEGRITY_NEW_COMPANY                       VARCHAR
+  tender_indicator_INTEGRITY_DESCRIPTION_LENGTH                VARCHAR
+  tender_indicator_INTEGRITY_SIGNATURE_PERIOD                  VARCHAR
+  tender_indicator_INTEGRITY_WINNER_CONTRACT_SHARE             VARCHAR
+  tender_indicator_INTEGRITY_POLITICAL_CONNECTIONS             VARCHAR
+  tender_indicator_INTEGRITY_BUYER_CONCENTRATION               VARCHAR
+  tender_indicator_INTEGRITY_SUPPLIER_SHARE_IN_BUYER_SPENDING  DOUBLE
+  tender_indicator_INTEGRITY_BENFORDS_LAW_FOR_BID_PRICES       VARCHAR
+  tender_indicator_INTEGRITY_DISTINCT_MARKET                   DOUBLE
+  tender_indicator_ADMINISTRATIVE_CENTRALIZED_PROCUREMENT      VARCHAR
+  tender_indicator_ADMINISTRATIVE_ELECTRONIC_AUCTION           VARCHAR
+  tender_indicator_ADMINISTRATIVE_COVERED_BY_GPA               VARCHAR
+  tender_indicator_ADMINISTRATIVE_FRAMEWORK_AGREEMENT          VARCHAR
+  tender_indicator_ADMINISTRATIVE_ENGLISH_AS_FOREIGN_LANGUAGE  VARCHAR
+  tender_indicator_ADMINISTRATIVE_NOTICE_AND_AWARD_DISCREPANCIES VARCHAR
+  tender_indicator_TRANSPARENCY_NUMBER_OF_KEY_MISSING_FIELDS   DOUBLE
+  tender_indicator_TRANSPARENCY_AWARD_DATE_MISSING             BIGINT
+  tender_indicator_TRANSPARENCY_BUYER_NAME_MISSING             BIGINT
+  tender_indicator_TRANSPARENCY_PROC_METHOD_MISSING            BIGINT
+  tender_indicator_TRANSPARENCY_BUYER_LOC_MISSING              BIGINT
+  tender_indicator_TRANSPARENCY_BIDDER_ID_MISSING              DOUBLE
+  tender_indicator_TRANSPARENCY_BIDDER_NAME_MISSING            BIGINT
+  tender_indicator_TRANSPARENCY_MARKET_MISSING                 BIGINT
+  tender_indicator_TRANSPARENCY_TITLE_MISSING                  BIGINT
+  tender_indicator_TRANSPARENCY_VALUE_MISSING                  DOUBLE
+  tender_indicator_TRANSPARENCY_YEAR_MISSING                   BIGINT
+  tender_indicator_INTEGRITY_WINNER_CA_SHARE                   VARCHAR
+  tender_indicator_INTEGRITY_NR_OF_REQUESTED_BIDS              VARCHAR
+  tender_indicator_TRANSPARENCY_CA_TYPE_MISSING                VARCHAR
+  tender_indicator_TRANSPARENCY_IMP_LOC_MISSING                VARCHAR
+  tender_indicator_TRANSPARENCY_BID_NR_MISSING                 VARCHAR
+  tender_indicator_TRANSPARENCY_HEADOFENTITY_DATE_MISSING      VARCHAR
+  tender_indicator_TRANSPARENCY_COMMITTEE_DATE_MISSING         VARCHAR
+  tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_AWARD_CRITERIA DOUBLE
+  tender_indicator_TRANSPARENCY_MISSING_ELIGIBLE_BID_LANGUAGES BIGINT
+  tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_FUNDINGS_INFO BIGINT
+  tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_DURATION_INFO DOUBLE
+  tender_indicator_TRANSPARENCY_MISSING_SUBCONTRACTED_INFO     DOUBLE
+  tender_indicator_TRANSPARENCY_MISSING_ADDRESS_OF_IMPLEMENTATION_NUTS DOUBLE
+  tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_CPVS     BIGINT
+  tender_indicator_TRANSPARENCY_MISSING_SELECTION_METHOD       BIGINT
+  tender_indicator_TRANSPARENCY_SIGN_DATE_MISSING              VARCHAR
+  tender_indicator_INTEGRITY_CONTRACT_MODIFICATION             VARCHAR
+  tender_indicator_INTEGRITY_MULTIPLE_VALID_BIDS               VARCHAR
+  tender_indicator_INTEGRITY_TEXT_BASED_OPENNESS               VARCHAR
+  tender_indicator_INTEGRITY_COLLUSION                         VARCHAR
+  tender_indicator_INTEGRITY_COLLUSION_SCORE                   VARCHAR
+  buyer_row_nr                                                 BIGINT
+  buyer_buyerType                                              VARCHAR
+  buyer_mainActivities                                         VARCHAR
+  buyer_bodyIds                                                VARCHAR
+  buyer_id                                                     VARCHAR
+  buyer_name                                                   VARCHAR
+  buyer_nuts                                                   VARCHAR
+  buyer_city                                                   VARCHAR
+  buyer_country                                                VARCHAR
+  buyer_postcode                                               VARCHAR
+  lot_row_nr                                                   BIGINT
+  lot_title                                                    VARCHAR
+  lot_selectionMethod                                          VARCHAR
+  lot_lotId                                                    VARCHAR
+  lot_status                                                   VARCHAR
+  lot_estimatedCompletionDate                                  DATE
+  lot_estimatedStartDate                                       DATE
+  lot_contractSignatureDate                                    DATE
+  lot_cancellationDate                                         DATE
+  lot_isAwarded                                                BOOLEAN
+  lot_estimatedPrice                                           DOUBLE
+  lot_estimatedPrice_currency                                  VARCHAR
+  lot_estimatedPrice_minNetAmount                              BIGINT
+  lot_estimatedPrice_maxNetAmount                              BIGINT
+  lot_estimatedPrice_EUR                                       DOUBLE
+  lot_lotNumber                                                BIGINT
+  lot_bidsCount                                                BIGINT
+  lot_validBidsCount                                           VARCHAR
+  lot_smeBidsCount                                             BIGINT
+  lot_electronicBidsCount                                      BIGINT
+  lot_nonEuMemberStatesCompaniesBidsCount                      BIGINT
+  lot_otherEuMemberStatesCompaniesBidsCount                    BIGINT
+  lot_foreignCompaniesBidsCount                                VARCHAR
+  lot_description                                              VARCHAR
+  lot_description_length                                       BIGINT
+  lot_fundingProgrammes                                        VARCHAR
+  lot_addressOfImplementation_nuts                             VARCHAR
+  lot_addressOfImplementation_country                          VARCHAR
+  lot_addressOfImplementation_postcode                         BIGINT
+  lot_addressOfImplementation_city                             VARCHAR
+  lot_addressOfImplementation_street                           VARCHAR
+  lot_indicator_metadata_decisionPeriodLength                  VARCHAR
+  lot_indicator_metadata_bidderGroupId                         VARCHAR
+  bid_row_nr                                                   BIGINT
+  bid_isWinning                                                BOOLEAN
+  bid_isSubcontracted                                          BOOLEAN
+  bid_isConsortium                                             BOOLEAN
+  bid_subcontractedProportion                                  BIGINT
+  bid_price                                                    DOUBLE
+  bid_price_currency                                           VARCHAR
+  bid_price_minNetAmount                                       VARCHAR
+  bid_price_maxNetAmount                                       VARCHAR
+  bid_price_EUR                                                DOUBLE
+  bid_subcontractedValue_netAmountEur                          VARCHAR
+  bid_subcontractedName                                        VARCHAR
+  bidder_row_nr                                                BIGINT
+  bidder_bodyIds                                               VARCHAR
+  bidder_id                                                    VARCHAR
+  bidder_name                                                  VARCHAR
+  bidder_nuts                                                  VARCHAR
+  bidder_city                                                  VARCHAR
+  bidder_country                                               VARCHAR
+  bidder_postcode                                              VARCHAR
+
+Rows: 66,036
+
+Share missing per column:
+tender_row_nr                                                           0.000000
+tender_id                                                               0.000000
+tender_country                                                          0.000000
+tender_title                                                            0.000000
+tender_lots_count                                                       0.000000
+tender_publications_count                                               0.000000
+buyer_id                                                                0.000000
+buyer_name                                                              0.000000
+buyer_nuts                                                              0.000000
+buyer_row_nr                                                            0.000000
+buyer_city                                                              0.000000
+buyer_bodyIds                                                           0.000000
+lot_lotId                                                               0.000000
+lot_status                                                              0.000000
+lot_row_nr                                                              0.000000
+buyer_buyerType                                                         0.000288
+buyer_mainActivities                                                    0.000288
+tender_supplyType                                                       0.001227
+tender_nationalProcedureType                                            0.002453
+tender_procedureType                                                    0.002453
+tender_hasLots                                                          0.004210
+buyer_country                                                           0.004831
+buyer_postcode                                                          0.016340
+tender_cpvs                                                             0.019096
+tender_description                                                      0.019096
+tender_mainCpv                                                          0.019096
+tender_description_length                                               0.019096
+tender_isJointProcurement                                               0.019126
+tender_publications_lastContractAwardDate                               0.020549
+tender_publications_firstdContractAwardDate                             0.020549
+tender_publications_lastContractAwardUrl                                0.020549
+lot_title                                                               0.037828
+lot_lotNumber                                                           0.038116
+lot_description                                                         0.053547
+lot_description_length                                                  0.053547
+lot_bidsCount                                                           0.054864
+lot_isAwarded                                                           0.055636
+tender_bidDeadline                                                      0.056075
+tender_isCentralProcurement                                             0.056469
+lot_addressOfImplementation_nuts                                        0.069008
+bid_isWinning                                                           0.071476
+bid_row_nr                                                              0.071476
+bidder_row_nr                                                           0.071734
+bidder_id                                                               0.071734
+bidder_name                                                             0.071734
+bidder_bodyIds                                                          0.074353
+lot_electronicBidsCount                                                 0.088982
+lot_smeBidsCount                                                        0.089012
+tender_publications_lastCallForTenderDate                               0.092328
+tender_publications_firstCallForTenderDate                              0.092328
+tender_technicalRequirements_length                                     0.110833
+bidder_city                                                             0.115392
+bidder_postcode                                                         0.115513
+bidder_country                                                          0.115558
+bidder_nuts                                                             0.116058
+tender_indicator_TRANSPARENCY_BUYER_LOC_MISSING                         0.119511
+tender_indicator_TRANSPARENCY_TITLE_MISSING                             0.119511
+tender_indicator_TRANSPARENCY_MARKET_MISSING                            0.119511
+tender_indicator_TRANSPARENCY_BIDDER_NAME_MISSING                       0.119511
+tender_indicator_TRANSPARENCY_MISSING_SELECTION_METHOD                  0.119511
+tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_FUNDINGS_INFO       0.119511
+tender_indicator_TRANSPARENCY_NUMBER_OF_KEY_MISSING_FIELDS              0.119511
+tender_indicator_TRANSPARENCY_BUYER_NAME_MISSING                        0.119511
+tender_indicator_TRANSPARENCY_AWARD_DATE_MISSING                        0.119511
+tender_indicator_INTEGRITY_CALL_FOR_TENDER_PUBLICATION                  0.119511
+tender_indicator_TRANSPARENCY_PROC_METHOD_MISSING                       0.119511
+tender_indicator_TRANSPARENCY_BIDDER_ID_MISSING                         0.119511
+tender_indicator_TRANSPARENCY_YEAR_MISSING                              0.119511
+tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_DURATION_INFO       0.119511
+tender_indicator_TRANSPARENCY_MISSING_SUBCONTRACTED_INFO                0.119511
+tender_indicator_TRANSPARENCY_MISSING_ELIGIBLE_BID_LANGUAGES            0.119511
+tender_indicator_TRANSPARENCY_MISSING_ADDRESS_OF_IMPLEMENTATION_NUTS    0.119511
+tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_CPVS                0.119511
+tender_indicator_TRANSPARENCY_VALUE_MISSING                             0.119511
+tender_finalPrice_EUR                                                   0.122039
+tender_finalPrice_currency                                              0.122039
+tender_finalPrice                                                       0.122039
+lot_addressOfImplementation_country                                     0.163123
+lot_contractSignatureDate                                               0.184445
+tender_isAwarded                                                        0.196665
+lot_addressOfImplementation_city                                        0.245169
+lot_addressOfImplementation_postcode                                    0.255467
+lot_nonEuMemberStatesCompaniesBidsCount                                 0.269065
+lot_otherEuMemberStatesCompaniesBidsCount                               0.269065
+lot_estimatedPrice                                                      0.379884
+lot_estimatedPrice_currency                                             0.379884
+lot_estimatedPrice_EUR                                                  0.379884
+lot_fundingProgrammes                                                   0.421997
+tender_economicRequirements_length                                      0.547459
+bid_isConsortium                                                        0.586044
+bid_isSubcontracted                                                     0.591253
+tender_personalRequirements_length                                      0.591753
+tender_isElectronicAuction                                              0.654173
+tender_isCoveredByGpa                                                   0.654173
+tender_isDps                                                            0.654173
+tender_isFrameworkAgreement                                             0.654173
+tender_eligibleBidLanguages                                             0.661730
+tender_indicator_INTEGRITY_SINGLE_BID                                   0.681128
+tender_indicator_INTEGRITY_PROCEDURE_TYPE                               0.681128
+bid_price_EUR                                                           0.690517
+bid_price_currency                                                      0.690517
+bid_price                                                               0.690517
+tender_indicator_INTEGRITY_DISTINCT_MARKET                              0.710840
+tender_indicator_INTEGRITY_DECISION_PERIOD                              0.719501
+tender_indicator_INTEGRITY_SUPPLIER_SHARE_IN_BUYER_SPENDING             0.751439
+tender_awardCriteria_count                                              0.799231
+tender_estimatedPrice_EUR                                               0.816691
+tender_estimatedPrice                                                   0.816691
+tender_estimatedPrice_currency                                          0.816691
+lot_addressOfImplementation_street                                      0.819841
+tender_indicator_TRANSPARENCY_MISSING_OR_INCOMPLETE_AWARD_CRITERIA      0.842253
+lot_cancellationDate                                                    0.844146
+tender_documents_count                                                  0.873524
+lot_estimatedStartDate                                                  0.936413
+lot_estimatedCompletionDate                                             0.936974
+tender_indicator_INTEGRITY_ADVERTISEMENT_PERIOD                         0.959931
+tender_corrections_count                                                0.962142
+tender_estimatedDurationInDays                                          0.967654
+tender_estimatedDurationInMonths                                        0.968184
+tender_indicator_INTEGRITY_TAX_HAVEN                                    0.987280
+bid_subcontractedProportion                                             0.989309
+tender_estimatedCompletionDate                                          0.991914
+lot_estimatedPrice_minNetAmount                                         0.999364
+lot_estimatedPrice_maxNetAmount                                         0.999364
+tender_isOnBehalfOf                                                     0.999743
+tender_onBehalfOf_count                                                 0.999970
+tender_isEUFunded                                                       0.999970
+tender_addressOfImplementation_street                                   1.000000
+tender_indicator_INTEGRITY_MULTIPLE_VALID_BIDS                          1.000000
+tender_indicator_INTEGRITY_TEXT_BASED_OPENNESS                          1.000000
+tender_indicator_INTEGRITY_CONTRACT_MODIFICATION                        1.000000
+tender_indicator_TRANSPARENCY_SIGN_DATE_MISSING                         1.000000
+tender_indicator_INTEGRITY_COLLUSION                                    1.000000
+tender_indicator_INTEGRITY_COLLUSION_SCORE                              1.000000
+tender_indicator_TRANSPARENCY_IMP_LOC_MISSING                           1.000000
+tender_indicator_TRANSPARENCY_COMMITTEE_DATE_MISSING                    1.000000
+tender_indicator_INTEGRITY_NR_OF_REQUESTED_BIDS                         1.000000
+tender_indicator_TRANSPARENCY_BID_NR_MISSING                            1.000000
+tender_indicator_TRANSPARENCY_HEADOFENTITY_DATE_MISSING                 1.000000
+tender_indicator_TRANSPARENCY_CA_TYPE_MISSING                           1.000000
+tender_indicator_INTEGRITY_WINNER_CA_SHARE                              1.000000
+tender_indicator_ADMINISTRATIVE_ELECTRONIC_AUCTION                      1.000000
+tender_indicator_ADMINISTRATIVE_FRAMEWORK_AGREEMENT                     1.000000
+tender_indicator_ADMINISTRATIVE_COVERED_BY_GPA                          1.000000
+tender_indicator_INTEGRITY_BENFORDS_LAW_FOR_BID_PRICES                  1.000000
+tender_indicator_INTEGRITY_BUYER_CONCENTRATION                          1.000000
+tender_indicator_INTEGRITY_POLITICAL_CONNECTIONS                        1.000000
+tender_indicator_INTEGRITY_WINNER_CONTRACT_SHARE                        1.000000
+tender_indicator_INTEGRITY_DESCRIPTION_LENGTH                           1.000000
+tender_indicator_INTEGRITY_SIGNATURE_PERIOD                             1.000000
+tender_indicator_INTEGRITY_NEW_COMPANY                                  1.000000
+tender_buyerAssignedId                                                  1.000000
+tender_indicator_ADMINISTRATIVE_CENTRALIZED_PROCUREMENT                 1.000000
+tender_indicator_ADMINISTRATIVE_ENGLISH_AS_FOREIGN_LANGUAGE             1.000000
+tender_indicator_ADMINISTRATIVE_NOTICE_AND_AWARD_DISCREPANCIES          1.000000
+tender_addressOfImplementation_country                                  1.000000
+tender_finalPrice_maxNetAmount                                          1.000000
+tender_finalPrice_minNetAmount                                          1.000000
+tender_estimatedPrice_minNetAmount                                      1.000000
+tender_estimatedPrice_maxNetAmount                                      1.000000
+tender_estimatedStartDate                                               1.000000
+tender_estimatedDurationInYears                                         1.000000
+tender_npwp_reasons                                                     1.000000
+tender_fundingProgrammes                                                1.000000
+tender_awardDeadline                                                    1.000000
+tender_contractSignatureDate                                            1.000000
+tender_awardDecisionDate                                                1.000000
+tender_cancellationDate                                                 1.000000
+tender_addressOfImplementation_postcode                                 1.000000
+tender_size                                                             1.000000
+tender_addressOfImplementation_nuts                                     1.000000
+tender_addressOfImplementation_city                                     1.000000
+tender_year                                                             1.000000
+lot_validBidsCount                                                      1.000000
+lot_selectionMethod                                                     1.000000
+lot_foreignCompaniesBidsCount                                           1.000000
+bid_subcontractedValue_netAmountEur                                     1.000000
+bid_subcontractedName                                                   1.000000
+bid_price_minNetAmount                                                  1.000000
+bid_price_maxNetAmount                                                  1.000000
+lot_indicator_metadata_decisionPeriodLength                             1.000000
+lot_indicator_metadata_bidderGroupId                                    1.000000
+
+== tender_procedureType
+                             v     n
+                          OPEN 55705
+           APPROACHING_BIDDERS  4210
+                  DPS_PURCHASE  3696
+   NEGOTIATED_WITH_PUBLICATION   987
+                         OTHER   584
+NEGOTIATED_WITHOUT_PUBLICATION   432
+                           NaN   162
+                    RESTRICTED   106
+                DESIGN_CONTEST    90
+                OUTRIGHT_AWARD    63
+                    CONCESSION     1
+
+== lot_status
+         v     n
+   AWARDED 53980
+ CANCELLED  9199
+PREAWARDED  2240
+ ANNOUNCED   617
+
+== bid_isWinning
+    v     n
+False 43147
+ True 18169
+ <NA>  4720
+
+== buyer_buyerType
+                 v     n
+REGIONAL_AUTHORITY 25253
+       PUBLIC_BODY 19224
+             OTHER 15045
+         UTILITIES  2889
+NATIONAL_AUTHORITY  2814
+   REGIONAL_AGENCY   658
+   NATIONAL_AGENCY   134
+               NaN    19
+
+== tender_indicator_INTEGRITY_SINGLE_BID
+         v     n
+       NaN 44979
+100.000000 16863
+  0.000000   897
+ 55.263158   205
+ 87.500000   174
+ 88.888889   153
+ 30.508475   146
+ 95.774648   142
+ 97.014925   134
+ 88.800000   128
+ 69.230769   120
+ 88.235294   110
+ 92.307692    91
+ 85.714286    87
+ 84.210526    84
+
+== tender_indicator_INTEGRITY_CALL_FOR_TENDER_PUBLICATION
+   v     n
+ 100 57673
+<NA>  7892
+   0   471
+
+== winners per lot
+ n_winners  lots
+       0.0  1705
+       1.0 10636
+       2.0   712
+       3.0   289
+       4.0   153
+       5.0   134
+       6.0    37
+       7.0    12
+       8.0    17
+       9.0    14
+      10.0    10
+      11.0     2
+      12.0    13
+      13.0     3
+      14.0     1
+      15.0     4
+      16.0     2
+      17.0     4
+      18.0    11
+      19.0     1
+      20.0     3
+      21.0     1
+      22.0     2
+      23.0     6
+      24.0    17
+      25.0     1
+      26.0     1
+      27.0     7
+      28.0     6
+      29.0     2
+      30.0     1
+      34.0     1
+      35.0     1
+      36.0     2
+      39.0     1
+      40.0     1
+      42.0     3
+      50.0     1
+      51.0     1
+      54.0     2
+      55.0     1
+      63.0     2
+      70.0     1
+      75.0     1
+      87.0     6
+     114.0     1
+       NaN  3613
