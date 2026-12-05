@@ -21,6 +21,7 @@
     const files = [
       "app.py",
       "pages/1_Tender_explorer.py",
+      "pages/2_Network.py",
       "src/__init__.py",
       "src/data.py",
       "src/flags.py",
@@ -33,7 +34,7 @@
 
     mount(
       {
-        requirements: ["plotly", "networkx", "pyvis"],
+        requirements: ["plotly", "networkx"],
         entrypoint: "app.py",
         files: Object.fromEntries(files.map((f) => [f, { url: "./" + f }])),
       },
