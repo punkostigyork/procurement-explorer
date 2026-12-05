@@ -222,6 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# IDEA and Data
 .idea/
 data/raw/*
 !data/raw/.gitkeep
