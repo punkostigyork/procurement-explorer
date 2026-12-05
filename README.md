@@ -9,6 +9,9 @@ buyer–supplier relationships stand out, and shows buyer–supplier networks.
 **Live demo:** https://punkostigyork.github.io/procurement-explorer/
 (the app runs entirely in your browser; the first load takes 20–40 seconds while Python starts)
 
+New to the site? Start with the **How to use** page in the app's sidebar: guided
+walkthroughs, how to read every number, and a glossary.
+
 > These are **risk indicators**, not evidence of corruption. A flagged tender is a reason to
 > look closer, nothing more.
 
@@ -19,12 +22,19 @@ buyer–supplier relationships stand out, and shows buyer–supplier networks.
 | Page | What you can do |
 | --- | --- |
 | **Overview** | Headline numbers and yearly trends of contract value, single bidding, the risk index and each red flag. Sidebar filters by year, procedure type, buyer type, market (CPV) and minimum risk. |
+| **How to use** | Guided walkthroughs, how to read the scores and colours, and a glossary of procedure types and terms. |
 | **Tender explorer** | Search titles, buyers and suppliers; sort by risk, anomaly score, value or date; open an award to see its facts, which flags fired, **why it is unusual compared with similar awards**, and a link to the official notice. Download results as CSV. |
 | **Network** | Pick any buyer or supplier and see its partners as an interactive graph. Edges are colored by risk and **typed** (repeat winner, one large contract, regular partner, occasional); hover an edge for the relationship's story. Lists small isolated clusters of organizations that only contract with each other. |
 | **Model and method** | Indicator definitions, the anomaly model's evaluation, an ablation study, the top 10 anomalies, data-quality decisions and limitations. |
 
 **Scale:** 101,252 awards (lot × winning supplier) from 35,223 tenders, about €44.7 billion;
 7,198 buyers and 13,075 suppliers.
+
+### Screenshots
+
+| Overview | Award detail | Network |
+| --- | --- | --- |
+| ![Overview](docs/img/overview.png) | ![Award detail](docs/img/tender-detail.png) | ![Network](docs/img/network.png) |
 
 ### How the brief maps to the implementation
 
@@ -36,6 +46,54 @@ buyer–supplier relationships stand out, and shows buyer–supplier networks.
 | Repeat winners | `flag_concentration` (supplier holds over 50% of a buyer's spending) and the **"Repeat winner"** relationship type on the Network page |
 | Anomaly detection | Isolation Forest with evaluation and ablation |
 | Supplier–buyer network graphs | Network page (Plotly + NetworkX) |
+
+---
+
+## Architecture
+
+All heavy work runs **offline** in a Python pipeline. It writes small Parquet files (about
+20 MB) that are committed to the repo. The website is **static**: GitHub Pages serves the
+files, and the Streamlit app runs inside the visitor's browser through stlite (Python compiled
+to WebAssembly), so there is no server.
+
+### Data pipeline
+
+```mermaid
+flowchart LR
+    RAW[("OpenTender Hungary CSV<br/>2021-2026, 1.45 GB")]
+    CLEAN["clean.py<br/>one row per award<br/>value split, name normalization"]
+    AWARDS[("data/interim/<br/>awards.parquet")]
+    FEAT["features.py<br/>6 red flags + CRI"]
+    TENDERS[("tenders.parquet")]
+    MODEL["model.py<br/>Isolation Forest<br/>evaluation + ablation"]
+    NET["network.py<br/>buyer-supplier graph<br/>relationship types"]
+    EXPL["explain.py<br/>peer percentiles"]
+    SCORES[("scores.parquet<br/>eval.json")]
+    GRAPH[("edges.parquet<br/>nodes.parquet")]
+    EXPLS[("explanations.parquet")]
+
+    RAW --> CLEAN --> AWARDS --> FEAT --> TENDERS
+    TENDERS --> MODEL --> SCORES
+    TENDERS --> NET --> GRAPH
+    TENDERS --> EXPL --> EXPLS
+```
+
+### Web app
+
+```mermaid
+flowchart LR
+    USER(("Visitor"))
+    PAGES["GitHub Pages<br/>static files"]
+    INDEX["index.html<br/>stlite loader"]
+    PYODIDE["Pyodide<br/>Python in the browser"]
+    APP["Streamlit app<br/>Overview, How to use,<br/>Tender explorer, Network,<br/>Model and method"]
+    DATA[("data/processed/<br/>Parquet + eval.json")]
+    CODE["Overview.py, pages/, src/"]
+
+    USER --> PAGES --> INDEX --> PYODIDE --> APP
+    DATA --> INDEX
+    CODE --> INDEX
+```
 
 ---
 
@@ -75,11 +133,12 @@ A `Dockerfile` is included to run the app as a normal Streamlit server in a cont
 ### Repository structure
 ```text
 Overview.py                 # Streamlit entry page
-pages/                      # Tender explorer, Network, Model and method
+pages/                      # How to use, Tender explorer, Network, Model and method
 src/                        # data loading, flags, relationship types, explanations
 pipeline/                   # clean, features, model, network, explain, explore
 tests/                      # pytest unit tests
 data/processed/             # Parquet files and eval.json used by the app
+docs/img/                   # screenshots for this README
 index.html, .nojekyll       # static deployment with stlite on GitHub Pages
 NOTES.md                    # working log (source of the lessons-learned section)
 ```
@@ -188,8 +247,9 @@ from skipping `src/__init__.py`.
 ### Tools
 - **Claude (claude.ai chat, with file and code tools):** planning and architecture, data
   exploration scripts, pipeline and app code, debugging, and reviewing results.
-- **Codex** for finding bugs and testing
-- **Kiro** for understanding deeply the code and reporting bugs. Also suggesting better ways to solve the problems.
+- **Kiro, OpenAI Codex and GitHub Copilot:** final testing and ongoing debugging throughout
+  the project. Using several assistants on the same code worked as a cross-check, with the
+  data outputs as the final arbiter.
 
 ### Key prompts
 - *"I want you to plan the architecture of this homework and write it down to me"*: produced
@@ -201,8 +261,9 @@ from skipping `src/__init__.py`.
   the government change in Hungary this April?"*: led to the monthly test that rejected the
   hypothesis.
 - *"Should we not add a more detailed date?"*, *"Should we not give more explainability to the
-  network?"*: drove the award-date column, the relationship types and the per-award
-  explanations.
+  network?"*, *"Is there a detailed description of how someone should use the site?"*: drove
+  the award-date column, the relationship types, the per-award explanations and the
+  How to use page.
 - *"Always give me the whole files"*: complete files instead of snippets avoided
   copy-paste errors.
 
@@ -226,7 +287,7 @@ substantive problem was found by **checking outputs against the data**: totals, 
 per-month breaks, top-10 lists. The most valuable prompts were the ones that pasted real results
 back and asked "does this make sense?"
 
-**Time spent:** 18 hours.
+**Time spent:** about <N> hours.
 
 ---
 
