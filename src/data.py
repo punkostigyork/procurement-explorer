@@ -28,9 +28,12 @@ FILTER_KEYS = ["f_years", "f_procedure", "f_buyer_type", "f_cpv", "f_min_cri"]
 
 @st.cache_data
 def load_tenders() -> pd.DataFrame:
+    """Awards with their anomaly scores and peer-comparison columns."""
     df = pd.read_parquet(DATA / "tenders.parquet")
     scores = pd.read_parquet(DATA / "scores.parquet")
-    return df.merge(scores, on="award_id", how="left")
+    explanations = pd.read_parquet(DATA / "explanations.parquet")
+    return (df.merge(scores, on="award_id", how="left")
+              .merge(explanations, on="award_id", how="left"))
 
 
 @st.cache_data

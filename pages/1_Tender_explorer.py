@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from src.data import FLAG_LABELS, load_tenders, sidebar_filters
+from src.explain import reasons
 from src.flags import FLAGS
 
 st.set_page_config(page_title="Tender explorer", layout="wide")
@@ -44,7 +45,7 @@ def flag_status(v) -> str:
 st.title("Tender explorer")
 st.markdown(
     "Search awarded contracts, sort them by risk, and select a row to see which red flags "
-    "it raised. Each row is one award: a lot and its winning supplier."
+    "it raised and what makes it unusual. Each row is one award: a lot and its winning supplier."
 )
 
 df = sidebar_filters(load_tenders())
@@ -99,7 +100,7 @@ st.download_button(
 
 selected = event.selection.rows
 if not selected:
-    st.info("Select a row in the table to see its details and red flags.")
+    st.info("Select a row in the table to see its details, red flags and what makes it unusual.")
     st.stop()
 
 r = view.iloc[selected[0]]
@@ -112,6 +113,24 @@ m1.metric("Value", fmt_eur(r["value_eur"]))
 m2.metric("Bids received", "unknown" if pd.isna(r["bids_count"]) else int(r["bids_count"]))
 m3.metric("Risk index (CRI)", "n/a" if pd.isna(r["cri"]) else f"{r['cri']:.2f}")
 m4.metric("Anomaly percentile", "n/a" if pd.isna(r["anomaly_pct"]) else f"{r['anomaly_pct']:.0%}")
+
+# ---- Why is this award unusual? ----
+st.markdown("**Why is this award unusual?**")
+peer_text = (f"Compared with {int(r['peer_size']):,} similar awards "
+             f"(peer group: {r['peer_group']}).") if pd.notna(r["peer_size"]) else ""
+award_reasons = reasons(r)
+if award_reasons:
+    st.markdown(peer_text + "\n" + "\n".join(f"- {s}" for s in award_reasons))
+else:
+    st.markdown(
+        peer_text + " No single feature is extreme for its peer group; any unusualness "
+        "comes from the combination of features."
+    )
+st.caption(
+    "Peer comparison of six key features within the same procedure type and market "
+    "(CPV division). It is a plain-language approximation: the anomaly model weighs all "
+    "features together."
+)
 
 left, right = st.columns(2)
 
@@ -141,7 +160,10 @@ with right:
         "Status": [flag_status(r[f]) for f in FLAGS],
     })
     st.dataframe(flags, hide_index=True, width="stretch")
-    st.caption("Risk index (CRI) = share of computable flags that are raised.")
+    st.caption(
+        f"Risk index (CRI) = share of computable flags that are raised "
+        f"({int(r['n_flags_available'])} of 6 computable for this award)."
+    )
 
 if isinstance(r["notice_url"], str) and r["notice_url"].startswith("http"):
     st.link_button("Open the official award notice", r["notice_url"])
