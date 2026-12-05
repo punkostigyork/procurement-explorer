@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.data import SERIES_COLORS, load_edges, load_nodes
+from src.relationships import DESCRIPTIONS, TYPES
 
 st.set_page_config(page_title="Network", layout="wide")
 
@@ -37,10 +38,27 @@ def fmt_num(v, fmt: str = "{:,.0f}") -> str:
     return "n/a" if pd.isna(v) else fmt.format(v)
 
 
+def edge_hover(row: pd.Series) -> str:
+    """Plain-language summary of one buyer-supplier relationship."""
+    return (
+        f"<b>{row['buyer_name']}</b><br>→ <b>{row['supplier_name']}</b><br>"
+        f"<i>{row['relationship_type']}</i><br>"
+        f"Tenders won: {fmt_num(row['n_tenders'])} "
+        f"({fmt_num(row['tender_share_of_buyer'], '{:.0%}')} of the buyer's tenders)<br>"
+        f"Contracts: {fmt_num(row['n_contracts'])}<br>"
+        f"Value: {fmt_eur(row['value_eur'])} "
+        f"({fmt_num(row['share_of_buyer'], '{:.0%}')} of the buyer's spending)<br>"
+        f"Single-bid share: {fmt_num(row['single_bid_share'], '{:.0%}')}<br>"
+        f"Mean CRI: {fmt_num(row['mean_cri'], '{:.2f}')}<br>"
+        f"Years: {fmt_num(row['first_year'], '{:.0f}')}–{fmt_num(row['last_year'], '{:.0f}')}"
+    )
+
+
 st.title("Buyer–supplier network")
 st.markdown(
     "Pick a buyer or a supplier to see who it contracts with. Node size shows total contract "
-    "value, and edge color shows the mean risk index (CRI) of the pair's contracts."
+    "value, and edge color shows the mean risk index (CRI) of the pair's contracts. "
+    "**Hover the middle of a line** to see what kind of relationship it is."
 )
 st.sidebar.caption(
     "The network covers all years, 2021–2026. The filters on the other pages do not apply here."
@@ -56,6 +74,13 @@ edges["supplier_name"] = edges["supplier_name"].fillna(
     "(unnamed) " + edges["supplier_key"].astype(str))
 node_info = nodes.set_index("node")
 
+with st.expander("What do the relationship types mean?"):
+    st.markdown("\n".join(f"- **{t}:** {DESCRIPTIONS[t]}" for t in TYPES))
+    st.caption(
+        "Types are judged from the buyer's side. For buyers with only a few tenders, almost any "
+        "contract is a large share of their spending, so 'One large contract' is common there."
+    )
+
 c1, c2, c3 = st.columns([1, 3, 1])
 role = c1.radio("Organization type", ["Buyer", "Supplier"], horizontal=True)
 candidates = nodes[nodes["role"] == role.lower()].sort_values("n_tenders", ascending=False)
@@ -70,7 +95,10 @@ selected = c2.selectbox(
     key=f"org_{role}",   # separate state per role, so switching never keeps a stale choice
 )
 max_partners = c3.slider("Max partners shown", 5, 100, 30, 5)
-two_hop = st.checkbox(
+
+f1, f2 = st.columns([3, 2])
+types_shown = f1.multiselect("Relationship types shown", TYPES, default=TYPES)
+two_hop = f2.checkbox(
     f"Also show each partner's other partners (top {HOP2_PER_PARTNER} by value, 2 hops)",
     value=False,
 )
@@ -78,15 +106,21 @@ two_hop = st.checkbox(
 own_col = "buyer_node" if role == "Buyer" else "supplier_node"
 other_col = "supplier_node" if role == "Buyer" else "buyer_node"
 
+all_direct = edges[edges[own_col] == selected]
 ego = (
-    edges[edges[own_col] == selected]
+    all_direct[all_direct["relationship_type"].isin(types_shown)]
     .sort_values("value_eur", ascending=False, na_position="last")
     .head(max_partners)
 )
+if ego.empty:
+    st.info("No relationships of the selected types for this organization.")
+    st.stop()
+
 parts = [ego]
 if two_hop:
     partners = ego[other_col].unique()
     hop = edges[edges[other_col].isin(partners) & (edges[own_col] != selected)]
+    hop = hop[hop["relationship_type"].isin(types_shown)]
     hop = (hop.sort_values("value_eur", ascending=False, na_position="last")
               .groupby(other_col).head(HOP2_PER_PARTNER))
     parts.append(hop)
@@ -102,6 +136,9 @@ m4.metric("Top partner's share", fmt_num(me["top_partner_share"], "{:.0%}"))
 m5.metric("Mean CRI", fmt_num(me["mean_cri"], "{:.2f}"))
 m6.metric("Cluster size", fmt_num(me["component_size"]))
 
+type_counts = all_direct["relationship_type"].value_counts().reindex(TYPES, fill_value=0)
+st.caption("Relationships by type: " + " · ".join(f"{t}: {n}" for t, n in type_counts.items()))
+
 if me["component_size"] < SMALL_CLUSTER_MAX:
     st.warning(
         f"This organization belongs to an isolated cluster of {int(me['component_size'])} "
@@ -114,6 +151,8 @@ G.add_edges_from(zip(sub["buyer_node"], sub["supplier_node"]))
 pos = nx.spring_layout(G, seed=42, k=1.5 / math.sqrt(max(len(G), 1)), iterations=100)
 
 fig = go.Figure()
+
+# Edges, colored by risk band
 for label, lo, hi, color in RISK_BANDS:
     cri = sub["mean_cri"].fillna(0)
     band = sub[(cri >= lo) & (cri < hi)]
@@ -124,6 +163,17 @@ for label, lo, hi, color in RISK_BANDS:
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name=label,
                              line=dict(width=1.5, color=color), hoverinfo="skip"))
 
+# Invisible markers at edge midpoints carry the relationship hover
+mid_x = [(pos[b][0] + pos[s][0]) / 2 for b, s in zip(sub["buyer_node"], sub["supplier_node"])]
+mid_y = [(pos[b][1] + pos[s][1]) / 2 for b, s in zip(sub["buyer_node"], sub["supplier_node"])]
+fig.add_trace(go.Scatter(
+    x=mid_x, y=mid_y, mode="markers", showlegend=False,
+    marker=dict(size=14, color="rgba(0,0,0,0)"),
+    text=[edge_hover(row) for _, row in sub.iterrows()],
+    hovertemplate="%{text}<extra></extra>",
+))
+
+# Nodes
 graph_nodes = list(G.nodes)
 max_value = node_info.loc[graph_nodes, "value_eur"].max()
 max_value = max_value if pd.notna(max_value) and max_value > 0 else 1.0
@@ -160,8 +210,9 @@ fig.update_layout(
 )
 st.plotly_chart(fig, width="stretch")
 st.caption(
-    f"Showing {len(ego)} of {int(me['degree'])} direct partners (largest by value)"
-    + (", plus their other partners" if two_hop else "") + ". Hover a node for details."
+    f"Showing {len(ego)} of {len(all_direct)} direct partners (largest by value, selected types)"
+    + (", plus their other partners" if two_hop else "")
+    + ". Hover a node, or the middle of a line, for details."
 )
 
 # ---- Partner table ----
@@ -169,14 +220,17 @@ st.subheader("Partners")
 partner_name = "supplier_name" if role == "Buyer" else "buyer_name"
 share_col = "share_of_buyer" if role == "Buyer" else "share_of_supplier"
 table = ego.rename(columns={partner_name: "partner"})[
-    ["partner", "n_tenders", "n_contracts", "value_eur", share_col,
-     "single_bid_share", "mean_cri", "first_year", "last_year"]
+    ["partner", "relationship_type", "n_tenders", "tender_share_of_buyer", "n_contracts",
+     "value_eur", share_col, "single_bid_share", "mean_cri", "first_year", "last_year"]
 ]
 st.dataframe(
     table, hide_index=True, width="stretch",
     column_config={
         "partner": st.column_config.TextColumn("Partner", width="large"),
+        "relationship_type": st.column_config.TextColumn("Relationship"),
         "n_tenders": st.column_config.NumberColumn("Tenders", format="%d"),
+        "tender_share_of_buyer": st.column_config.NumberColumn(
+            "Share of buyer's tenders", format="%.2f"),
         "n_contracts": st.column_config.NumberColumn("Contracts", format="%d"),
         "value_eur": st.column_config.NumberColumn("Value (EUR)", format="%.0f"),
         share_col: st.column_config.ProgressColumn(
@@ -189,7 +243,7 @@ st.dataframe(
 )
 st.caption(
     "A high value share can come from one very large contract rather than many tenders "
-    "going to the same partner. Compare it with the number of tenders."
+    "going to the same partner. The relationship type and the number of tenders tell them apart."
 )
 
 # ---- Isolated clusters ----

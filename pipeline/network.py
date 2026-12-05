@@ -4,6 +4,8 @@ from pathlib import Path
 import networkx as nx
 import pandas as pd
 
+from src.relationships import TYPES, classify
+
 DATA = Path("data/processed")
 TENDERS_FILE = DATA / "tenders.parquet"
 SCORES_FILE = DATA / "scores.parquet"
@@ -38,6 +40,13 @@ buyer_total = edges.groupby("buyer_id")["value_eur"].transform("sum")
 supplier_total = edges.groupby("supplier_key")["value_eur"].transform("sum")
 edges["share_of_buyer"] = (edges["value_eur"] / buyer_total).where(buyer_total > 0)
 edges["share_of_supplier"] = (edges["value_eur"] / supplier_total).where(supplier_total > 0)
+
+# Share of the buyer's distinct tenders that this supplier won (basis of "repeat winner")
+buyer_tenders = df.groupby("buyer_id")["tender_id"].nunique()
+edges["tender_share_of_buyer"] = edges["n_tenders"] / edges["buyer_id"].map(buyer_tenders)
+edges["relationship_type"] = classify(
+    edges["n_tenders"], edges["tender_share_of_buyer"], edges["share_of_buyer"]
+)
 
 # ---- Graph and connected components ----
 # Prefix node ids so a buyer and a supplier with the same id never collide
@@ -99,8 +108,8 @@ nodes = pd.concat([buyers, suppliers], ignore_index=True)
 nodes["component_id"] = nodes["node"].map(component_id)
 nodes["component_size"] = nodes["node"].map(component_size)
 
-edges.to_parquet(EDGES_FILE, index=False)
-nodes.to_parquet(NODES_FILE, index=False)
+edges.to_parquet(EDGES_FILE, index=False, compression="zstd")
+nodes.to_parquet(NODES_FILE, index=False, compression="zstd")
 
 # ---- summary ----
 largest = max(component_size.values())
@@ -111,6 +120,15 @@ print(f"Edges (buyer-supplier pairs): {len(edges):,}")
 print(f"Nodes: {len(buyers):,} buyers, {len(suppliers):,} suppliers")
 print(f"Connected components: {n_components:,}; largest has {largest:,} nodes "
       f"({largest / G.number_of_nodes():.1%} of all)")
+
+print("\nRelationship types (pairs, share of value, mean CRI):")
+type_summary = (
+    edges.groupby("relationship_type")
+    .agg(pairs=("buyer_id", "size"), value_eur=("value_eur", "sum"), mean_cri=("mean_cri", "mean"))
+    .reindex(TYPES)
+)
+type_summary["value_share"] = type_summary["value_eur"] / type_summary["value_eur"].sum()
+print(type_summary[["pairs", "value_share", "mean_cri"]].round(3).to_string())
 
 print("\nComponent size distribution (small isolated clusters):")
 sizes = pd.Series(component_size).groupby(pd.Series(component_id)).first()
