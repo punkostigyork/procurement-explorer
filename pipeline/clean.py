@@ -30,6 +30,7 @@ WITH src AS (
     SELECT DISTINCT
         tender_id,
         TRY_CAST(lot_row_nr AS BIGINT)                                     AS lot_row_nr,
+        TRY_CAST(bid_row_nr AS BIGINT)                                     AS bid_row_nr,
         CAST(regexp_extract(filename, 'data-hu-([0-9]+)', 1) AS INT)       AS year,
         tender_title                                                       AS title,
         tender_procedureType                                               AS procedure_type,
@@ -58,21 +59,39 @@ WITH src AS (
     WHERE lot_status = 'AWARDED'
       AND lower(bid_isWinning) IN ('yes', 'true')
 ),
-win AS (
-    SELECT *, count(*) OVER (PARTITION BY tender_id, lot_row_nr) AS n_winners
-    FROM src
+-- distinct winning bids per lot (a consortium = 1 bid, several rows)
+lot_bids AS (
+    SELECT tender_id, lot_row_nr, count(DISTINCT bid_row_nr) AS n_winning_bids
+    FROM src GROUP BY 1, 2
+),
+-- rows sharing one bid: consortium members x joint buyers
+bid_rows AS (
+    SELECT tender_id, lot_row_nr, bid_row_nr, count(*) AS rows_per_bid
+    FROM src GROUP BY 1, 2, 3
+),
+valued AS (
+    SELECT
+        s.*,
+        b.n_winning_bids,
+        COALESCE(r.rows_per_bid, 1)                                        AS rows_per_bid,
+        COALESCE(s.bid_price_eur / COALESCE(r.rows_per_bid, 1),
+                 s.tender_final_eur / NULLIF(s.lots_count, 0)
+                     / NULLIF(b.n_winning_bids, 0) / COALESCE(r.rows_per_bid, 1))
+                                                                           AS value_eur,
+        CASE WHEN s.bid_price_eur IS NOT NULL THEN 'bid'
+             WHEN s.tender_final_eur IS NOT NULL THEN 'tender_split'
+        END                                                                AS value_source
+    FROM src s
+    JOIN lot_bids b USING (tender_id, lot_row_nr)
+    LEFT JOIN bid_rows r USING (tender_id, lot_row_nr, bid_row_nr)
 )
 SELECT
     *,
-    COALESCE(bid_price_eur,
-             tender_final_eur / NULLIF(lots_count, 0) / n_winners)         AS value_eur,
-    CASE WHEN bid_price_eur IS NOT NULL THEN 'bid'
-         WHEN tender_final_eur IS NOT NULL THEN 'tender_split'
-    END                                                                    AS value_source,
+    value_eur > 100 * median(value_eur) OVER (PARTITION BY cpv_division)  AS value_suspect,
     {norm('buyer_name')}                                                   AS buyer_norm,
     {norm('supplier_name')}                                                AS supplier_norm,
     COALESCE(supplier_id, 'name:' || {norm('supplier_name')})              AS supplier_key
-FROM win
+FROM valued
 """
 
 con = duckdb.connect()
@@ -81,11 +100,13 @@ con.sql(f"COPY ({query}) TO '{OUT_FILE}' (FORMAT parquet)")
 print(f"Wrote {OUT_FILE}\n")
 print(con.sql(f"""
     SELECT year,
-           count(*)                                   AS awards,
-           count(DISTINCT tender_id)                  AS tenders,
-           round(avg((bids_count = 1)::INT), 3)       AS single_bid_rate,
-           round(sum(value_eur) / 1e9, 2)             AS value_bn_eur,
-           round(avg((value_eur IS NULL)::INT), 3)    AS value_missing
+           count(*)                                      AS awards,
+           count(DISTINCT tender_id)                     AS tenders,
+           round(avg((bids_count = 1)::INT), 3)          AS single_bid_rate,
+           round(sum(value_eur) / 1e9, 2)                AS value_bn_eur,
+           round(sum(value_eur) FILTER (NOT value_suspect) / 1e9, 2) AS value_bn_eur_clean,
+           round(avg(value_suspect::INT), 4)             AS suspect_share,
+           round(avg((value_eur IS NULL)::INT), 3)       AS value_missing
     FROM '{OUT_FILE}'
     GROUP BY 1 ORDER BY 1
 """).fetchdf().to_string(index=False))
