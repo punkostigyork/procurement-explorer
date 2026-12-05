@@ -226,3 +226,32 @@ __marimo__/
 .idea/
 data/raw/*
 !data/raw/.gitkeep
+
+# --- AI coding assistants (local config, not part of the project) ---
+
+# Claude Code
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+.claude/
+.mcp.json
+
+# OpenAI Codex (AGENTS.md is also read by Copilot and others)
+AGENTS.md
+**/AGENTS.md
+.codex/
+
+# Kiro
+.kiro/
+
+# GitHub Copilot (only the Copilot files, never all of .github/)
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/chatmodes/
+
+# Optional: other common assistants
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
