@@ -76,6 +76,8 @@ with right:
     fig.update_layout(template="plotly_white", height=360, margin=dict(t=10, b=10),
                       xaxis_title=None, yaxis_tickformat=".0%", legend_title=None,
                       legend=dict(orientation="h", y=-0.2))
+    # Start at 0 so year-to-year changes are not visually exaggerated
+    fig.update_yaxes(range=[0, rates["Share"].max() * 1.15])
     st.plotly_chart(fig, width="stretch")
 
 # ---- Flag rates by year ----
@@ -94,6 +96,7 @@ fig.update_traces(line_width=2, marker_size=8)
 fig.update_layout(template="plotly_white", height=420, margin=dict(t=10, b=10),
                   xaxis_title=None, yaxis_title="Share of awards flagged (where computable)",
                   yaxis_tickformat=".0%", legend_title=None)
+fig.update_yaxes(range=[0, flag_long["Rate"].max() * 1.15])
 st.plotly_chart(fig, width="stretch")
 
 st.caption(

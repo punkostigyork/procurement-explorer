@@ -9,6 +9,7 @@ from src.flags import FLAGS
 st.set_page_config(page_title="Tender explorer", layout="wide")
 
 MAX_ROWS = 1000
+LOW_EVIDENCE_MAX_FLAGS = 2   # a CRI based on this many flags or fewer is shown as low evidence
 # Primary sort column plus a tie-breaker, both descending
 SORT_OPTIONS = {
     "Risk index (CRI)": ["cri", "anomaly_pct"],
@@ -17,7 +18,7 @@ SORT_OPTIONS = {
     "Most recent": ["award_date", "cri"],
 }
 TABLE_COLS = ["award_date", "title", "buyer_name", "supplier_name", "value_eur",
-              "procedure_type", "bids_count", "cri", "anomaly_pct"]
+              "procedure_type", "bids_count", "cri", "n_flags_available", "anomaly_pct"]
 
 
 def fmt_eur(v) -> str:
@@ -86,6 +87,10 @@ event = st.dataframe(
         "bids_count": st.column_config.NumberColumn("Bids", format="%d"),
         "cri": st.column_config.ProgressColumn(
             "Risk index (CRI)", min_value=0.0, max_value=1.0, format="%.2f"),
+        "n_flags_available": st.column_config.NumberColumn(
+            "Flags computable", format="%d of 6",
+            help="How many of the six flags could be computed. A CRI based on few flags "
+                 "rests on little evidence."),
         "anomaly_pct": st.column_config.ProgressColumn(
             "Anomaly percentile", min_value=0.0, max_value=1.0, format="%.2f"),
     },
@@ -104,6 +109,8 @@ if not selected:
     st.stop()
 
 r = view.iloc[selected[0]]
+n_flags = int(r["n_flags_available"])
+low_evidence = n_flags <= LOW_EVIDENCE_MAX_FLAGS
 
 st.divider()
 st.subheader(r["title"])
@@ -111,8 +118,19 @@ st.subheader(r["title"])
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Value", fmt_eur(r["value_eur"]))
 m2.metric("Bids received", "unknown" if pd.isna(r["bids_count"]) else int(r["bids_count"]))
-m3.metric("Risk index (CRI)", "n/a" if pd.isna(r["cri"]) else f"{r['cri']:.2f}")
+m3.metric(
+    "Risk index (CRI)" + (" · low evidence" if low_evidence else ""),
+    "n/a" if pd.isna(r["cri"]) else f"{r['cri']:.2f}",
+    help=f"Based on {n_flags} of 6 flags.",
+)
 m4.metric("Anomaly percentile", "n/a" if pd.isna(r["anomaly_pct"]) else f"{r['anomaly_pct']:.0%}")
+
+if low_evidence:
+    st.warning(
+        f"Low evidence: this risk index is based on only {n_flags} of 6 flags. The others "
+        "could not be computed (missing dates, or a buyer with fewer than 3 tenders), so "
+        "read the score with caution."
+    )
 
 # ---- Why is this award unusual? ----
 st.markdown("**Why is this award unusual?**")
@@ -162,7 +180,9 @@ with right:
     st.dataframe(flags, hide_index=True, width="stretch")
     st.caption(
         f"Risk index (CRI) = share of computable flags that are raised "
-        f"({int(r['n_flags_available'])} of 6 computable for this award)."
+        f"({n_flags} of 6 computable for this award). The concentration flag needs a buyer "
+        "with at least 3 tenders, so it can be 'Not computable' even when the supplier's "
+        "share is shown above."
     )
 
 if isinstance(r["notice_url"], str) and r["notice_url"].startswith("http"):

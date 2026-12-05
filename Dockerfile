@@ -1,6 +1,6 @@
 FROM python:3.14-slim
 
-# Hugging Face Spaces run the container as user 1000
+# Runs the app as a normal Streamlit server (alternative to the static GitHub Pages version)
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user \
@@ -14,4 +14,4 @@ RUN pip install --no-cache-dir --upgrade -r requirements.txt
 COPY --chown=user . .
 
 EXPOSE 8501
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "Overview.py", "--server.port=8501", "--server.address=0.0.0.0"]

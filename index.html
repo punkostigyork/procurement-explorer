@@ -19,7 +19,7 @@
     // Every file the app reads must be listed here; stlite fetches them by URL
     // into the in-browser file system at the same relative paths.
     const files = [
-      "app.py",
+      "Overview.py",
       "pages/1_Tender_explorer.py",
       "pages/2_Network.py",
       "pages/3_Model_and_method.py",
@@ -39,7 +39,7 @@
     mount(
       {
         requirements: ["plotly", "networkx"],
-        entrypoint: "app.py",
+        entrypoint: "Overview.py",
         files: Object.fromEntries(files.map((f) => [f, { url: "./" + f }])),
       },
       document.getElementById("root"),
