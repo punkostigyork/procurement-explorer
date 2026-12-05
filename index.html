@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hungarian Public Procurement Explorer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.css" />
+  <style>
+    #loading { font-family: sans-serif; padding: 2rem; color: #444; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <p id="loading">Loading the app: Python is starting in your browser. The first visit takes about 20–40 seconds.</p>
+  </div>
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.js";
+
+    // Every file the app reads must be listed here; stlite fetches them by URL
+    // into the in-browser file system at the same relative paths.
+    const files = [
+      "app.py",
+      "src/__init__.py",
+      "src/data.py",
+      "src/flags.py",
+      "data/processed/tenders.parquet",
+      "data/processed/scores.parquet",
+      "data/processed/edges.parquet",
+      "data/processed/nodes.parquet",
+      "data/processed/eval.json",
+    ];
+
+    mount(
+      {
+        requirements: ["plotly", "networkx", "pyvis"],
+        entrypoint: "app.py",
+        files: Object.fromEntries(files.map((f) => [f, { url: "./" + f }])),
+      },
+      document.getElementById("root"),
+    );
+  </script>
+</body>
+</html>
